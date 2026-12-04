@@ -2480,7 +2480,8 @@
 </div>
 
 <!-- 하단 저작권 -->
-<footer style="background:var(--surface2);border-top:1px solid var(--border);padding:14px 24px;text-align:center;font-size:12px;color:var(--text3);line-height:1.8;">
+<style>@media print { .no-print { display:none !important; } } .credit a { color:inherit; }</style>
+<footer class="credit no-print" style="background:var(--surface2);border-top:1px solid var(--border);padding:14px 16px calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:var(--text3);line-height:1.8;word-break:keep-all;">
   <span style="font-weight:600;color:var(--text2);">2022 개정 교육과정 백워드 설계 도우미</span>
   &nbsp;|&nbsp;
   © 2025–2026 Made by <span style="color:var(--primary);font-weight:600;">추국현</span>. All rights reserved.
@@ -2488,6 +2489,7 @@
   Powered by <span style="font-weight:600;">Claude AI (Anthropic)</span>
   &nbsp;&nbsp;·&nbsp;&nbsp;
   <span style="font-size:11px;">본 서비스는 교육 목적으로 제작되었습니다. 생성된 내용은 교사의 전문적 판단 하에 활용하세요.</span>
+  <div style="font-size:11px;">개발자 추국현 · 문의 <a href="mailto:chugukhyeon@hanmail.net">chugukhyeon@hanmail.net</a></div>
 </footer>
 
 <!-- PDF.js CDN -->
@@ -2620,6 +2622,73 @@ function renderMarkdown(text) {
 // ═══════════════════════════════════════════════════
 //  API (Vercel 서버 프록시 경유)
 // ═══════════════════════════════════════════════════
+// 모든 AI 요청은 이 함수를 거친다 — 개인 API 키가 있으면 항상 함께 보낸다.
+function claudeRequest(body) {
+  const userApiKey = getApiKey();
+  return fetch('/api/claude', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...body, ...(userApiKey ? { userApiKey } : {}) }),
+  });
+}
+
+// SSE 스트림을 끝까지 읽어 전체 텍스트를 돌려준다. (줄이 청크 경계에서 잘려도 버퍼로 이어 붙임)
+async function readClaudeStream(res, onText) {
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(`서버 오류 (${res.status}): ${err.error || res.statusText}`);
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let full = '', buf = '';
+  const handle = (line) => {
+    if (!line.startsWith('data:')) return;
+    const d = line.slice(5).trim();
+    if (!d || d === '[DONE]') return;
+    try {
+      const p = JSON.parse(d);
+      if (p.type === 'content_block_delta' && p.delta?.text) {
+        full += p.delta.text;
+        if (onText) onText(full);
+      } else if (p.type === 'error') {
+        throw new Error(p.error?.message || 'AI 응답 오류');
+      }
+    } catch(e) { if (!(e instanceof SyntaxError)) throw e; }
+  };
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += decoder.decode(value, { stream: true });
+    const lines = buf.split('\n'); buf = lines.pop();
+    lines.forEach(handle);
+  }
+  buf += decoder.decode();
+  if (buf) handle(buf);
+  return full;
+}
+
+// ── AI 결과 임시저장 (새로고침해도 결과가 남도록) ──────────────────────
+function saveAiResult(elemId, text) {
+  try { localStorage.setItem('ai_result_' + elemId, text); } catch(e) {}
+}
+function restoreAiResults() {
+  try {
+    Object.keys(localStorage).filter(k => k.startsWith('ai_result_')).forEach(k => {
+      const el = document.getElementById(k.slice('ai_result_'.length));
+      const text = localStorage.getItem(k);
+      if (!el || !text) return;
+      el.classList.add('md-rendered');
+      el.innerHTML = renderMarkdown(text);
+      // 숨겨진 결과 카드 보이기
+      let p = el;
+      while (p && !p.classList.contains('page')) {
+        if (p.style && p.style.display === 'none') p.style.display = 'block';
+        p = p.parentElement;
+      }
+    });
+  } catch(e) {}
+}
+
 async function callClaudeStream(prompt, outputElemId, maxTokens) {
   // AI 활성화 여부 확인
   if (!(await checkAiEnabled())) return;
@@ -2628,55 +2697,22 @@ async function callClaudeStream(prompt, outputElemId, maxTokens) {
   el.innerHTML = '<span style="color:var(--text3)">AI가 생성 중입니다...</span><span class="cursor-blink"></span>';
 
   try {
-    const userApiKey = getApiKey();
-    const res = await fetch('/api/claude', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt, maxTokens, ...(userApiKey ? { userApiKey } : {}) }),
+    const res = await claudeRequest({ prompt, maxTokens });
+    const full = await readClaudeStream(res, (t) => {
+      el.innerHTML = renderMarkdown(t) + '<span class="cursor-blink"></span>';
     });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      el.innerHTML = `<span style="color:red">서버 오류 (${res.status}): ${err.error || res.statusText}</span>`;
-      return null;
-    }
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let full = '', buf = '';
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buf += decoder.decode(value, { stream: true });
-      const lines = buf.split('\n'); buf = lines.pop();
-      for (const line of lines) {
-        if (!line.startsWith('data: ')) continue;
-        const d = line.slice(6).trim();
-        if (d === '[DONE]') continue;
-        try {
-          const p = JSON.parse(d);
-          if (p.type === 'content_block_delta' && p.delta?.text) {
-            full += p.delta.text;
-            el.innerHTML = renderMarkdown(full) + '<span class="cursor-blink"></span>';
-          }
-        } catch(e) {}
-      }
-    }
     el.innerHTML = renderMarkdown(full);
+    if (full) saveAiResult(outputElemId, full);
     return full;
   } catch(e) {
-    el.innerHTML = `<span style="color:red">오류: ${e.message}</span>`;
+    el.innerHTML = `<span style="color:red">${e.message.startsWith('서버 오류') ? '' : '오류: '}${e.message}</span>`;
     return null;
   }
 }
 
 async function callClaude(prompt) {
-  const res = await fetch('/api/claude', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ prompt, maxTokens: 2500 }),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (data.error) throw new Error(data.error);
-  return data.content?.map(c => c.text || '').join('') || '응답 없음';
+  const res = await claudeRequest({ prompt, maxTokens: 2500 });
+  return (await readClaudeStream(res)) || '응답 없음';
 }
 
 // ═══════════════════════════════════════════════════
@@ -4308,7 +4344,9 @@ function navigate(page) {
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   const target = document.getElementById('page-' + page);
   if (target) target.classList.add('active');
-  event.currentTarget.classList.add('active');
+  // 프로그램에서 호출(연동 버튼 등)해도 왼쪽 메뉴가 현재 페이지를 표시하도록
+  const nav = document.querySelector(`.nav-item[onclick="navigate('${page}')"]`);
+  if (nav) nav.classList.add('active');
 }
 
 // ═══════════════════════════════════════════════════
@@ -4316,12 +4354,48 @@ function navigate(page) {
 // ═══════════════════════════════════════════════════
 const DRAFT_FIELDS = {
   backward: ['bw-unit','bw-hours','bw-eu','bw-eq','bw-kk','bw-pt','bw-criteria','bw-plan','bw-other-ev','bw-type'],
-  grasps:   ['grasps-unit','grasps-g','grasps-r','grasps-au','grasps-s','grasps-p','grasps-ps'],
-  'lesson-plan': ['lp-unit','lp-standards','lp-goal'],
+  grasps:   ['grasps-grade','grasps-unit','grasps-g','grasps-r','grasps-au','grasps-s','grasps-p','grasps-ps'],
+  'lesson-plan': ['lp-subject','lp-grade','lp-total-hours','lp-unit','lp-standards','lp-goal'],
   rubric:   ['rb-task','rb-criteria'],
   'achievement-level': ['al-unit'],
-  assessment: ['as-unit'],
+  assessment: ['as-unit','as-synced-standards'],
 };
+
+// 과목별 학년군·성취기준 체크 상태 (페이지 → 요소 id 접두어)
+const STD_PREFIX = { backward: 'bw', rubric: 'rb', 'achievement-level': 'al', assessment: 'as' };
+
+function captureStdState(prefix) {
+  const state = { grades: {}, checked: [] };
+  const box = document.getElementById(`${prefix}-std-container`);
+  if (!box) return state;
+  box.querySelectorAll(`select[id^="${prefix}-grade-"]`).forEach(sel => {
+    state.grades[sel.id.slice(prefix.length + 7)] = sel.value;
+  });
+  box.querySelectorAll('input[type=checkbox]:checked').forEach(c => {
+    state.checked.push(`${c.dataset.sub}|${c.value}`);
+  });
+  return state;
+}
+
+function applyStdState(prefix, state) {
+  if (!state) return;
+  Object.entries(state.grades || {}).forEach(([sub, grade]) => {
+    const sel = document.getElementById(`${prefix}-grade-${sub}`);
+    if (sel && grade && sel.value !== grade) {
+      sel.value = grade;
+      if (sel.onchange) sel.onchange();
+    }
+  });
+  const box = document.getElementById(`${prefix}-std-container`);
+  if (!box) return;
+  (state.checked || []).forEach(key => {
+    const i = key.indexOf('|');
+    const sub = key.slice(0, i), code = key.slice(i + 1);
+    box.querySelectorAll(`input[type=checkbox][data-sub="${sub}"]`).forEach(c => {
+      if (c.value === code) c.checked = true;
+    });
+  });
+}
 
 function saveDraft(page) {
   try {
@@ -4334,6 +4408,16 @@ function saveDraft(page) {
     if (page === 'grasps')            draft._subjects = [...graspsSelectedSubjects];
     if (page === 'rubric')            draft._subjects = [...rbSelectedSubjects];
     if (page === 'achievement-level') draft._subjects = [...alSelectedSubjects];
+    if (page === 'assessment')        draft._subjects = [...asSelectedSubjects];
+    if (STD_PREFIX[page]) draft._std = captureStdState(STD_PREFIX[page]);
+    if (page === 'lesson-plan') {
+      draft._lpModel = document.querySelector('input[name="lp-model"]:checked')?.value || '';
+    }
+    if (page === 'assessment') {
+      const info = document.getElementById('as-sync-info');
+      draft._asSyncInfo = info && info.style.display !== 'none'
+        ? (document.getElementById('as-sync-info-text')?.textContent || '') : '';
+    }
     localStorage.setItem(`draft_${page}`, JSON.stringify(draft));
   } catch(e) {}
 }
@@ -4352,10 +4436,12 @@ function restoreDraft(page) {
         grasps:   { set: graspsSelectedSubjects, containerId: 'grasps-subject-tags', render: () => {} },
         rubric:   { set: rbSelectedSubjects, containerId: 'rb-subject-tags', render: renderRbStdContainer },
         'achievement-level': { set: alSelectedSubjects, containerId: 'al-subject-tags', render: renderAlStdContainer },
+        assessment: { set: asSelectedSubjects, containerId: 'as-subject-tags', render: renderAsStdContainer },
       };
       const m = tagMap[page];
       if (m) {
         m.set.clear();
+        document.querySelectorAll(`#${m.containerId} [data-sub]`).forEach(b => b.classList.remove('selected'));
         draft._subjects.forEach(s => {
           m.set.add(s);
           const btn = document.querySelector(`#${m.containerId} [data-sub="${s}"]`);
@@ -4363,6 +4449,17 @@ function restoreDraft(page) {
         });
         m.render();
       }
+    }
+    // 학년군·성취기준 체크 복원
+    if (STD_PREFIX[page] && draft._std) applyStdState(STD_PREFIX[page], draft._std);
+    if (page === 'lesson-plan' && draft._lpModel) {
+      const r = document.querySelector(`input[name="lp-model"][value="${draft._lpModel}"]`);
+      if (r) r.checked = true;
+    }
+    if (page === 'assessment' && draft._asSyncInfo) {
+      const info = document.getElementById('as-sync-info');
+      const infoText = document.getElementById('as-sync-info-text');
+      if (info && infoText) { info.style.display = 'block'; infoText.textContent = draft._asSyncInfo; }
     }
   } catch(e) {}
 }
@@ -4389,6 +4486,25 @@ window.addEventListener('DOMContentLoaded', () => {
         el.addEventListener('change', handler);
       });
     });
+    // 성취기준 체크·학년군 선택·과목 태그·수업모형 변경도 자동저장
+    const pageOfTarget = (t) => {
+      for (const [page, prefix] of Object.entries(STD_PREFIX)) {
+        if (t.closest(`#${prefix}-std-container`) || t.closest(`#${prefix}-subject-tags`)) return page;
+      }
+      if (t.closest('#grasps-subject-tags')) return 'grasps';
+      if (t.name === 'lp-model') return 'lesson-plan';
+      return null;
+    };
+    const schedule = (page) => {
+      clearTimeout(draftTimer[page]);
+      draftTimer[page] = setTimeout(() => saveDraft(page), 500);
+    };
+    document.addEventListener('change', e => { const pg = pageOfTarget(e.target); if (pg) schedule(pg); });
+    document.addEventListener('click', e => {
+      if (!e.target.closest('[data-sub]')) return;
+      const pg = pageOfTarget(e.target); if (pg) schedule(pg);
+    });
+    restoreAiResults();
   }, 1000);
 });
 
@@ -4518,6 +4634,7 @@ function toggleAsSubjectTag(btn) {
 }
 
 function renderAsStdContainer() {
+  const prevState = captureStdState('as');
   const container = document.getElementById('as-std-container');
   if (asSelectedSubjects.size === 0) {
     container.innerHTML = '<p style="color:var(--text3);font-size:13px;text-align:center;padding:1rem;">위에서 과목을 선택하면 성취기준이 표시됩니다.</p>';
@@ -4542,6 +4659,7 @@ function renderAsStdContainer() {
   for (const sub of asSelectedSubjects) {
     loadAsStandards(sub);
   }
+  applyStdState('as', prevState);
 }
 
 function loadAsStandards(sub) {
@@ -4592,6 +4710,7 @@ function toggleAlSubjectTag(btn) {
 }
 
 function renderAlStdContainer() {
+  const prevState = captureStdState('al');
   const container = document.getElementById('al-std-container');
   if (alSelectedSubjects.size === 0) {
     container.innerHTML = '<p style="color:var(--text3);font-size:13px;text-align:center;padding:1rem;">위에서 과목을 선택하면 성취기준이 표시됩니다.</p>';
@@ -4616,6 +4735,7 @@ function renderAlStdContainer() {
   for (const sub of alSelectedSubjects) {
     loadAlStandards(sub);
   }
+  applyStdState('al', prevState);
 }
 
 function loadAlStandards(sub) {
@@ -4666,6 +4786,7 @@ function toggleRbSubjectTag(btn) {
 }
 
 function renderRbStdContainer() {
+  const prevState = captureStdState('rb');
   const container = document.getElementById('rb-std-container');
   if (rbSelectedSubjects.size === 0) {
     container.innerHTML = '<p style="color:var(--text3);font-size:13px;text-align:center;padding:1rem;">위에서 과목을 선택하면 성취기준이 표시됩니다.</p>';
@@ -4690,6 +4811,7 @@ function renderRbStdContainer() {
   for (const sub of rbSelectedSubjects) {
     loadRbStandards(sub);
   }
+  applyStdState('rb', prevState);
 }
 
 function loadRbStandards(sub) {
@@ -4751,6 +4873,7 @@ function toggleSubjectTag(btn) {
 }
 
 function renderBwStdContainer() {
+  const prevState = captureStdState('bw');
   const container = document.getElementById('bw-std-container');
   if (bwSelectedSubjects.size === 0) {
     container.innerHTML = '<p style="color:var(--text3);font-size:13px;text-align:center;padding:1rem;">위에서 과목을 선택하면 성취기준이 표시됩니다.</p>';
@@ -4776,6 +4899,7 @@ function renderBwStdContainer() {
   for (const sub of bwSelectedSubjects) {
     loadSubjectStandards(sub);
   }
+  applyStdState('bw', prevState);
 }
 
 function loadSubjectStandards(sub) {
@@ -4824,6 +4948,22 @@ function getBwSubjectNames() {
 //  통합 설계 연동 함수
 // ═══════════════════════════════════════════════════
 
+// 학년 표기가 페이지마다 달라('5-6', '5~6학년', '초등 5~6학년', '중1~3' …) 공통 키로 맞춘다
+function gradeKey(text) {
+  text = String(text || '');
+  if (/고/.test(text) || text === 'high') return 'high';
+  if (/중|mid/.test(text)) return 'mid';
+  const m = text.match(/(\d)\D+(\d)/);
+  return m ? `${m[1]}-${m[2]}` : '';
+}
+function selectGrade(selectEl, source) {
+  const key = gradeKey(source);
+  if (!selectEl || !key) return;
+  [...selectEl.options].forEach((o, i) => {
+    if (gradeKey(o.value) === key || gradeKey(o.text) === key) selectEl.selectedIndex = i;
+  });
+}
+
 // 백워드 설계 → GRASPS 연동
 function syncBwToGrasps() {
   // 과목 태그 선택 동기화
@@ -4838,12 +4978,7 @@ function syncBwToGrasps() {
   // 학년군 동기화 (백워드의 첫 번째 과목 학년 사용)
   const firstSub = [...bwSelectedSubjects][0];
   const gradeVal = firstSub ? (document.getElementById(`bw-grade-${firstSub}`)?.value || '') : '';
-  const gradeMap = {'1-2':'초등 1~2학년','3-4':'초등 3~4학년','5-6':'초등 5~6학년','mid1-3':'중학교 1~3학년','high':'고등학교'};
-  const gradeText = gradeMap[gradeVal] || '';
-  const gradeEl = document.getElementById('grasps-grade');
-  if (gradeEl && gradeText) {
-    [...gradeEl.options].forEach((o,i) => { if (o.text === gradeText) gradeEl.selectedIndex = i; });
-  }
+  selectGrade(document.getElementById('grasps-grade'), gradeVal);
 
   // 단원/주제 동기화
   const unit = document.getElementById('bw-unit')?.value || '';
@@ -4865,6 +5000,7 @@ function syncBwToGrasps() {
   const psEl = document.getElementById('grasps-ps');
   if (psEl && criteria) psEl.value = criteria;
 
+  saveDraft('grasps');
   navigate('grasps');
   setTimeout(() => alert('✅ 백워드 설계 내용이 GRASPS로 연동되었습니다.\n내용을 검토하고 R(역할), A(청중), S(상황)을 추가로 작성해주세요.'), 300);
 }
@@ -4883,12 +5019,7 @@ function syncBwToLessonPlan() {
 
   // 학년군
   const gradeVal = firstSub ? (document.getElementById(`bw-grade-${firstSub}`)?.value || '') : '';
-  const gradeMap = {'1-2':'초등 1~2학년','3-4':'초등 3~4학년','5-6':'초등 5~6학년','mid1-3':'중학교 1~3학년','high':'고등학교'};
-  const gradeText = gradeMap[gradeVal] || '';
-  const lpGradeEl = document.getElementById('lp-grade');
-  if (lpGradeEl && gradeText) {
-    [...lpGradeEl.options].forEach((o,i) => { if (o.text === gradeText) lpGradeEl.selectedIndex = i; });
-  }
+  selectGrade(document.getElementById('lp-grade'), gradeVal);
 
   // 단원/주제
   const unit = document.getElementById('bw-unit')?.value || '';
@@ -4913,6 +5044,7 @@ function syncBwToLessonPlan() {
     }
   }
 
+  saveDraft('lesson-plan');
   navigate('lesson-plan');
   setTimeout(() => alert('✅ 백워드 설계 내용이 차시별 수업 계획으로 연동되었습니다.\n수업 모형을 선택하고 AI 생성을 눌러보세요.'), 300);
 }
@@ -4932,10 +5064,7 @@ function syncGraspsToLessonPlan() {
   // 학년군
   const gradeEl = document.getElementById('grasps-grade');
   const gradeText = gradeEl?.options[gradeEl.selectedIndex]?.text || '';
-  const lpGradeEl = document.getElementById('lp-grade');
-  if (lpGradeEl && gradeText) {
-    [...lpGradeEl.options].forEach((o,i) => { if (o.text === gradeText) lpGradeEl.selectedIndex = i; });
-  }
+  selectGrade(document.getElementById('lp-grade'), gradeText);
 
   // 단원/주제
   const unit = document.getElementById('grasps-unit')?.value || '';
@@ -4953,6 +5082,7 @@ function syncGraspsToLessonPlan() {
     document.getElementById('lp-standards').value = [product && `[산출물] ${product}`, standards && `[성공 준거] ${standards}`].filter(Boolean).join('\n');
   }
 
+  saveDraft('lesson-plan');
   navigate('lesson-plan');
   setTimeout(() => alert('✅ GRASPS 내용이 차시별 수업 계획으로 연동되었습니다.\n수업 모형을 선택하고 AI 생성을 눌러보세요.'), 300);
 }
@@ -4994,6 +5124,7 @@ function syncLpToAssessment() {
   }
   if (syncStds && stds) syncStds.value = stds;
 
+  saveDraft('assessment');
   navigate('assessment');
   setTimeout(() => showToast('✅ 차시별 수업 계획 내용이 평가 문항 출제 페이지로 연동되었습니다.'), 300);
 }
@@ -5059,30 +5190,8 @@ async function suggestField(fieldId) {
   try {
     const ctx = getContext();
     const prompt = meta.prompt(ctx);
-    const res = await fetch('/api/claude', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt, maxTokens: 2000, system: '당신은 2022 개정 교육과정 기반 백워드 설계(UbD) 전문가 교사입니다. 한국어로 답변하세요.' })
-    });
-
-    // SSE 스트림 읽기
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let text = '';
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      const chunk = decoder.decode(value);
-      for (const line of chunk.split('\n')) {
-        if (!line.startsWith('data:')) continue;
-        const d = line.slice(5).trim();
-        if (d === '[DONE]') break;
-        try {
-          const j = JSON.parse(d);
-          if (j.type === 'content_block_delta') text += j.delta?.text || '';
-        } catch {}
-      }
-    }
+    const res = await claudeRequest({ prompt, maxTokens: 2000, system: '당신은 2022 개정 교육과정 기반 백워드 설계(UbD) 전문가 교사입니다. 한국어로 답변하세요.' });
+    const text = await readClaudeStream(res);
 
     // 번호 목록으로 파싱해서 카드 형태로 표시
     const items = text.split(/\n(?=\d+[\.\)])/).map(s => s.replace(/^\d+[\.\)]\s*\n?/, '').trim()).filter(Boolean);
@@ -5119,6 +5228,7 @@ function applySuggest(targetId, text) {
     const fieldId = targetId.replace('bw-','');
     const box = document.getElementById(`suggest-${fieldId}`);
     if (box) box.style.display = 'none';
+    saveDraft('backward');
   }
 }
 
@@ -5134,6 +5244,7 @@ function applySuggestIdx(targetId, fieldId, idx) {
   el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   const box = document.getElementById(`suggest-${fieldId}`);
   if (box) box.style.display = 'none';
+  saveDraft('backward');
   showToast('✅ 입력란에 적용됐습니다.');
 }
 
@@ -5917,28 +6028,8 @@ ${checkedStds}
 [기능] 학생이 할 수 있어야 할 것 (3~5개)`;
 
   try {
-    const res = await fetch('/api/claude', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt, maxTokens: 2000 })
-    });
-
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let text = '';
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      for (const line of decoder.decode(value).split('\n')) {
-        if (!line.startsWith('data:')) continue;
-        const d = line.slice(5).trim();
-        if (d === '[DONE]') break;
-        try {
-          const j = JSON.parse(d);
-          if (j.type === 'content_block_delta') text += j.delta?.text || '';
-        } catch {}
-      }
-    }
+    const res = await claudeRequest({ prompt, maxTokens: 2000 });
+    const text = await readClaudeStream(res);
 
     // 파싱
     const euMatch = text.match(/###EU###([\s\S]*?)(?=###EQ###|$)/);
@@ -6136,6 +6227,7 @@ function applyCrToBackward() {
     if (euEl && !euEl.value) euEl.value = euMatch[2].trim();
   }
 
+  saveDraft('backward');
   navigate('backward');
   setTimeout(() => alert('✅ 재구성 결과가 백워드 설계 페이지에 적용되었습니다.\n나머지 항목은 AI 결과를 참고하여 직접 채워주세요.'), 300);
 }
@@ -6888,13 +6980,8 @@ ${ctx}
   if (reasonEl) reasonEl.textContent = '분류 중...';
 
   try {
-    const res = await fetch('/api/claude', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt, maxTokens: 300 }),
-    });
-    const data = await res.json();
-    const text = data.content?.map(c=>c.text||'').join('') || '';
+    const res = await claudeRequest({ prompt, maxTokens: 300 });
+    const text = await readClaudeStream(res);
     const match = text.match(/\{[\s\S]*?\}/);
     if (!match) throw new Error('JSON 파싱 실패');
     const result = JSON.parse(match[0]);
