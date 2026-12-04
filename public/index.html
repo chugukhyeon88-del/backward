@@ -702,6 +702,13 @@
   .domain-bg-music1 { background: #9a2a4a; }
   .domain-bg-music2 { background: #7a2a6a; }
   .domain-bg-music3 { background: #6a3a8a; }
+  .subject-tab[data-sub="pe"].active { background: #1f7a4a; border-color: #1f7a4a; }
+  .domain-bg-pe { background: #1f7a4a; }
+  .domain-bg-pe1 { background: #1a8a5a; }
+  .domain-bg-pe2 { background: #2a6a3a; }
+  .domain-bg-pe3 { background: #3a7a6a; }
+  .domain-bg-pe4 { background: #1a5a4a; }
+  .domain-bg-pe5 { background: #4a6a2a; }
   .subject-tab[data-sub="tech"].active { background: #7a5a2a; border-color: #7a5a2a; }
   .subject-tab[data-sub="info"].active { background: #1a5a8a; border-color: #1a5a8a; }
   .domain-bg-tech { background: #7a5a2a; }
@@ -1184,7 +1191,7 @@
       <p class="page-desc">2022 개정 교육과정의 과목별·영역별 핵심아이디어, 지식·이해, 과정·기능, 가치·태도를 확인하세요.</p>
 
       <div class="subject-tabs" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:1.5rem;">
-        <div style="width:100%;font-size:11px;color:var(--text3);margin-bottom:8px;font-weight:600;letter-spacing:0.05em;">📚 10개 교과 — 클릭하여 전환</div>
+        <div style="width:100%;font-size:11px;color:var(--text3);margin-bottom:8px;font-weight:600;letter-spacing:0.05em;">📚 11개 교과 — 클릭하여 전환</div>
         <div class="subject-tab active" data-sub="social" onclick="switchSubject(this,'social')">🌍 사회</div>
         <div class="subject-tab" data-sub="math" onclick="switchSubject(this,'math')">📐 수학</div>
         <div class="subject-tab" data-sub="science" onclick="switchSubject(this,'science')">🔬 과학</div>
@@ -1193,6 +1200,7 @@
         <div class="subject-tab" data-sub="moral" onclick="switchSubject(this,'moral')">🌱 도덕</div>
         <div class="subject-tab" data-sub="art" onclick="switchSubject(this,'art')">🎨 미술</div>
         <div class="subject-tab" data-sub="music" onclick="switchSubject(this,'music')">🎵 음악</div>
+        <div class="subject-tab" data-sub="pe" onclick="switchSubject(this,'pe')">🏃 체육</div>
         <div class="subject-tab" data-sub="tech" onclick="switchSubject(this,'tech')">🔧 실과/기술가정</div>
         <div class="subject-tab" data-sub="info" onclick="switchSubject(this,'info')">💻 정보</div>
       </div>
@@ -1206,6 +1214,7 @@
         <div id="panel-moral"></div>
         <div id="panel-art"></div>
         <div id="panel-music"></div>
+        <div id="panel-pe"></div>
         <div id="panel-tech"></div>
         <div id="panel-info"></div>
       </div>
@@ -1217,7 +1226,7 @@
       <p class="page-desc">과목별·학년군별·영역별 성취기준을 확인하고 수업 설계에 활용하세요.</p>
 
       <div class="subject-tabs" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:1.5rem;">
-        <div style="width:100%;font-size:11px;color:var(--text3);margin-bottom:8px;font-weight:600;letter-spacing:0.05em;">📚 10개 교과 — 클릭하여 전환</div>
+        <div style="width:100%;font-size:11px;color:var(--text3);margin-bottom:8px;font-weight:600;letter-spacing:0.05em;">📚 11개 교과 — 클릭하여 전환</div>
         <div class="subject-tab active" data-sub="social" onclick="switchStdSubject(this,'social')">🌍 사회</div>
         <div class="subject-tab" data-sub="math" onclick="switchStdSubject(this,'math')">📐 수학</div>
         <div class="subject-tab" data-sub="science" onclick="switchStdSubject(this,'science')">🔬 과학</div>
@@ -1226,6 +1235,7 @@
         <div class="subject-tab" data-sub="moral" onclick="switchStdSubject(this,'moral')">🌱 도덕</div>
         <div class="subject-tab" data-sub="art" onclick="switchStdSubject(this,'art')">🎨 미술</div>
         <div class="subject-tab" data-sub="music" onclick="switchStdSubject(this,'music')">🎵 음악</div>
+        <div class="subject-tab" data-sub="pe" onclick="switchStdSubject(this,'pe')">🏃 체육</div>
         <div class="subject-tab" data-sub="tech" onclick="switchStdSubject(this,'tech')">🔧 실과/기술가정</div>
         <div class="subject-tab" data-sub="info" onclick="switchStdSubject(this,'info')">💻 정보</div>
       </div>
@@ -1239,6 +1249,7 @@
         <div id="std-moral"></div>
         <div id="std-art"></div>
         <div id="std-music"></div>
+        <div id="std-pe"></div>
         <div id="std-tech"></div>
         <div id="std-info"></div>
       </div>
@@ -1263,7 +1274,7 @@
               <label class="form-label">과목</label>
               <select class="form-select" id="cr-subject">
                 <option>사회</option><option>수학</option><option>과학</option><option>국어</option>
-                <option>영어</option><option>도덕</option><option>미술</option><option>음악</option>
+                <option>영어</option><option>도덕</option><option>미술</option><option>음악</option><option>체육</option>
                 <option>실과/기술가정</option><option>정보</option><option>학교 자율시간</option><option>기타</option>
               </select>
             </div>
@@ -1387,6 +1398,7 @@
               <button type="button" class="subject-select-btn" data-sub="moral" onclick="toggleSubjectTag(this)">🌱 도덕</button>
               <button type="button" class="subject-select-btn" data-sub="art" onclick="toggleSubjectTag(this)">🎨 미술</button>
               <button type="button" class="subject-select-btn" data-sub="music" onclick="toggleSubjectTag(this)">🎵 음악</button>
+              <button type="button" class="subject-select-btn" data-sub="pe" onclick="toggleSubjectTag(this)">🏃 체육</button>
               <button type="button" class="subject-select-btn" data-sub="tech" onclick="toggleSubjectTag(this)">🔧 실과/기술가정</button>
               <button type="button" class="subject-select-btn" data-sub="info" onclick="toggleSubjectTag(this)">💻 정보</button>
             </div>
@@ -1587,6 +1599,7 @@
               <button type="button" class="subject-select-btn" data-sub="moral" onclick="toggleGraspsSubject(this)">🌱 도덕</button>
               <button type="button" class="subject-select-btn" data-sub="art" onclick="toggleGraspsSubject(this)">🎨 미술</button>
               <button type="button" class="subject-select-btn" data-sub="music" onclick="toggleGraspsSubject(this)">🎵 음악</button>
+              <button type="button" class="subject-select-btn" data-sub="pe" onclick="toggleGraspsSubject(this)">🏃 체육</button>
               <button type="button" class="subject-select-btn" data-sub="tech" onclick="toggleGraspsSubject(this)">🔧 실과/기술가정</button>
               <button type="button" class="subject-select-btn" data-sub="info" onclick="toggleGraspsSubject(this)">💻 정보</button>
             </div>
@@ -1843,7 +1856,7 @@
         <div class="card-body">
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;">
             <div class="form-row" style="margin:0;"><label class="form-label">과목</label>
-              <select class="form-select" id="lp-subject"><option>사회</option><option>수학</option><option>과학</option><option>국어</option><option>영어</option><option>도덕</option><option>미술</option><option>음악</option><option>실과/기술가정</option><option>정보</option></select>
+              <select class="form-select" id="lp-subject"><option>사회</option><option>수학</option><option>과학</option><option>국어</option><option>영어</option><option>도덕</option><option>미술</option><option>음악</option><option>체육</option><option>실과/기술가정</option><option>정보</option></select>
             </div>
             <div class="form-row" style="margin:0;"><label class="form-label">학년군</label>
               <select class="form-select" id="lp-grade"><option>초등 1~2학년</option><option>초등 3~4학년</option><option>초등 5~6학년</option><option>중학교 1~3학년</option><option>고등학교</option></select>
@@ -1916,6 +1929,7 @@
               <button type="button" class="subject-select-btn" data-sub="moral" onclick="toggleRbSubjectTag(this)">🌱 도덕</button>
               <button type="button" class="subject-select-btn" data-sub="art" onclick="toggleRbSubjectTag(this)">🎨 미술</button>
               <button type="button" class="subject-select-btn" data-sub="music" onclick="toggleRbSubjectTag(this)">🎵 음악</button>
+              <button type="button" class="subject-select-btn" data-sub="pe" onclick="toggleRbSubjectTag(this)">🏃 체육</button>
               <button type="button" class="subject-select-btn" data-sub="tech" onclick="toggleRbSubjectTag(this)">🔧 실과/기술가정</button>
               <button type="button" class="subject-select-btn" data-sub="info" onclick="toggleRbSubjectTag(this)">💻 정보</button>
             </div>
@@ -1970,6 +1984,7 @@
               <button type="button" class="subject-select-btn" data-sub="moral" onclick="toggleAlSubjectTag(this)">🌱 도덕</button>
               <button type="button" class="subject-select-btn" data-sub="art" onclick="toggleAlSubjectTag(this)">🎨 미술</button>
               <button type="button" class="subject-select-btn" data-sub="music" onclick="toggleAlSubjectTag(this)">🎵 음악</button>
+              <button type="button" class="subject-select-btn" data-sub="pe" onclick="toggleAlSubjectTag(this)">🏃 체육</button>
               <button type="button" class="subject-select-btn" data-sub="tech" onclick="toggleAlSubjectTag(this)">🔧 실과/기술가정</button>
               <button type="button" class="subject-select-btn" data-sub="info" onclick="toggleAlSubjectTag(this)">💻 정보</button>
             </div>
@@ -2078,6 +2093,7 @@
               <button type="button" class="subject-select-btn" data-sub="moral" onclick="toggleAsSubjectTag(this)">🌱 도덕</button>
               <button type="button" class="subject-select-btn" data-sub="art" onclick="toggleAsSubjectTag(this)">🎨 미술</button>
               <button type="button" class="subject-select-btn" data-sub="music" onclick="toggleAsSubjectTag(this)">🎵 음악</button>
+              <button type="button" class="subject-select-btn" data-sub="pe" onclick="toggleAsSubjectTag(this)">🏃 체육</button>
               <button type="button" class="subject-select-btn" data-sub="tech" onclick="toggleAsSubjectTag(this)">🔧 실과/기술가정</button>
               <button type="button" class="subject-select-btn" data-sub="info" onclick="toggleAsSubjectTag(this)">💻 정보</button>
             </div>
@@ -2122,7 +2138,7 @@
         <div class="card-body">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
             <div class="form-row" style="margin:0;"><label class="form-label">과목</label>
-              <select class="form-select" id="iq-subject"><option>사회</option><option>수학</option><option>과학</option><option>국어</option><option>영어</option><option>도덕</option><option>미술</option><option>음악</option><option>실과/기술가정</option><option>정보</option></select>
+              <select class="form-select" id="iq-subject"><option>사회</option><option>수학</option><option>과학</option><option>국어</option><option>영어</option><option>도덕</option><option>미술</option><option>음악</option><option>체육</option><option>실과/기술가정</option><option>정보</option></select>
             </div>
             <div class="form-row" style="margin:0;"><label class="form-label">학년군</label>
               <select class="form-select" id="iq-grade"><option>초등 1~2학년</option><option>초등 3~4학년</option><option>초등 5~6학년</option><option>중학교 1~3학년</option><option>고등학교</option></select>
@@ -2160,7 +2176,7 @@
         <div class="card-body">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
             <div class="form-row" style="margin:0;"><label class="form-label">과목</label>
-              <select class="form-select" id="ci-subject"><option>사회</option><option>수학</option><option>과학</option><option>국어</option><option>영어</option><option>도덕</option><option>미술</option><option>음악</option><option>실과/기술가정</option><option>정보</option></select>
+              <select class="form-select" id="ci-subject"><option>사회</option><option>수학</option><option>과학</option><option>국어</option><option>영어</option><option>도덕</option><option>미술</option><option>음악</option><option>체육</option><option>실과/기술가정</option><option>정보</option></select>
             </div>
             <div class="form-row" style="margin:0;"><label class="form-label">영역/단원명</label><input class="form-input" id="ci-domain" placeholder="예: 지리 인식, 수와 연산, 생명과학"></div>
           </div>
@@ -3209,6 +3225,52 @@ const curriculumData = {
       }
     ]
   },
+  pe: {
+    name: "체육",
+    color: "domain-bg-pe",
+    domains: [
+      {
+        name: "운동",
+        color: "domain-bg-pe1",
+        keyIdeas: ["운동은 체력과 건강을 관리하는 주요 방법으로, 생애 전반에 걸쳐 건강한 삶의 토대가 된다.", "체력은 건강의 기초가 되며, 건강은 신체적 특성에 맞는 운동과 생활 습관을 계획하고 관리함으로써 증진된다.", "인간은 생활 속에서 운동을 즐기고, 심신의 건강을 유지하며, 행복한 삶을 영위한다."],
+        knowledge: ["운동과 체력(3~4학년)", "기본 체력운동 방법(3~4학년)", "운동과 건강(3~4학년)", "건강한 생활 습관(3~4학년)", "건강 체력과 운동 체력(5~6학년)", "체력 종류별 운동 방법(5~6학년)", "운동과 성장 발달(5~6학년)", "안전한 생활 습관(5~6학년)", "체력 증진의 원리(중1~3)", "체력 증진 운동 방법(중1~3)", "체력 관리의 원리(중1~3)", "체력 관리 운동 방법(중1~3)", "운동 처방의 원리(중1~3)", "운동 처방 방법(중1~3)", "신체 건강의 특성(중1~3)", "신체 건강 활동(중1~3)", "정신 건강의 특성(중1~3)", "정신 건강 활동(중1~3)", "사회적 건강의 특성(중1~3)", "사회적 건강 활동(중1~3)"],
+        process: ["운동과 체력의 관계 파악하기(3~4학년)", "기본 체력 운동 시도하기(3~4학년)", "운동과 건강의 관계 파악하기(3~4학년)", "건강한 생활 습관 시도하기(3~4학년)", "안전하게 활동하기(3~4학년)", "건강 체력과 운동 체력의 의미와 요소 파악하기(5~6학년)", "체력을 측정하고 다양한 운동 시도하기(5~6학년)", "운동과 성장 발달의 관계 파악하기(5~6학년)", "운동과 생활 속 안전사고 예방 방법 탐색하며 대처하기(5~6학년)", "안전하게 활동하기(5~6학년)", "체력 운동 원리 분석하기(중1~3)", "체력 요소별 운동 방법 적용하기(중1~3)", "건강 활동 특성 분석하기(중1~3)", "건강 활동 방법 실천하기(중1~3)", "안전하게 활동하기(중1~3)"],
+        value: ["긍정적 신체 인식(3~4학년)", "운동 및 건강에 관한 관심(3~4학년)", "운동 및 건강 습관 실천 의지(3~4학년)", "체력 운동 참여의 근면성(5~6학년)", "체력 증진을 위한 끈기(5~6학년)", "성장 발달의 차이 공감(5~6학년)", "안전사고에서의 침착성(5~6학년)", "체력 문제 해결 의지(중1~3)", "운동 실천의 자기 주도성(중1~3)", "자율적인 건강 추구(중1~3)", "자신과 공동체에 대한 안전의식(중1~3)"]
+      },
+      {
+        name: "스포츠",
+        color: "domain-bg-pe2",
+        keyIdeas: ["스포츠는 인간이 제도화된 규범과 움직임 기술을 바탕으로 타인 및 주변 세계와 소통하며 바람직한 구성원으로 성장하는 데 이바지한다.", "스포츠는 인간이 환경과 상호작용하고 다양한 기술과 창의적인 전략을 발휘하며 한계를 극복하는 과정에서 발달한다.", "인간은 스포츠를 다양한 방식으로 체험함으로써 움직임의 즐거움을 느끼고 활동적인 삶의 태도를 배운다."],
+        knowledge: ["스포츠와 움직임 기술(3~4학년)", "기본 움직임 기술의 종류와 수행 방법(3~4학년)", "스포츠에서의 기본 움직임 기술 수행 방법(3~4학년)", "기술형⋅전략형⋅생태형 스포츠의 유형(5~6학년)", "기술형⋅전략형⋅생태형 스포츠의 유형별 움직임 기술 응용 방법(5~6학년)", "기술형⋅전략형⋅생태형 스포츠의 활동 방법과 기본 전략(5~6학년)", "기술형⋅전략형⋅생태형 스포츠의 역사와 특성(중1~3)", "기술형⋅전략형⋅생태형 스포츠의 경기 기능과 수행 원리(중1~3)", "기술형⋅전략형⋅생태형 스포츠의 경기 방법과 전략(중1~3)"],
+        process: ["스포츠의 의미와 유형 이해하기(3~4학년)", "기본 움직임 기술과 스포츠의 관계 파악하기(3~4학년)", "기본 움직임 기술의 종류 파악하고 시도하기(3~4학년)", "스포츠 유형별 움직임 기술 종류 파악하기(3~4학년)", "스포츠 유형별 움직임 기술 시도하기(3~4학년)", "안전하게 움직이기(3~4학년)", "기술형⋅전략형⋅생태형 스포츠의 유형 파악하기(5~6학년)", "기술형⋅전략형⋅생태형 스포츠의 유형별 움직임 기술 응용 방법 활용하기(5~6학년)", "기술형⋅전략형⋅생태형 스포츠의 기본 전략 적용하기(5~6학년)", "안전하게 활동하기(5~6학년)", "기술형⋅전략형⋅생태형 스포츠 유형별 역사와 특성 비교하기(중1~3)", "기술형⋅전략형⋅생태형 스포츠 유형별 수행 원리를 경기 기능에 적용하기(중1~3)", "기술형⋅전략형⋅생태형 스포츠 유형별 경기 방법과 전략을 경기에 활용하기(중1~3)", "안전하게 경기하기(중1~3)"],
+        value: ["움직임 수행의 자신감과 적극성(3~4학년)", "최선을 다하는 태도(3~4학년)", "게임 규칙 준수(3~4학년)", "스포츠 환경에 대한 개방성(3~4학년)", "스포츠 활동 참여의 적극성(3~4학년)", "목표 달성 의지(5~6학년)", "상대 기술 인정(5~6학년)", "팀원과의 협력(5~6학년)", "구성원 배려(5~6학년)", "스포츠 환경을 아끼는 태도(5~6학년)", "스포츠 환경에 감사하는 태도(5~6학년)", "경기 수련에 대한 인내심(중1~3)", "도전적 경기 태도(중1~3)", "팀워크와 신뢰(중1~3)", "페어플레이(중1~3)", "스포츠 환경 개선을 위한 공동체 의식(중1~3)", "스포츠 환경에 친화적인 태도(중1~3)"]
+      },
+      {
+        name: "표현",
+        color: "domain-bg-pe3",
+        keyIdeas: ["표현 활동은 인간이 신체 움직임에 생각과 감정을 담아 심미적으로 표현하는 과정에서 창의적인 삶의 태도를 형성하고, 예술적 신체활동 문화를 향유할 수 있도록 한다.", "표현 활동은 기본 움직임에 표현 원리가 적용되어 다양한 유형으로 구현되며, 구성 및 창작의 과정을 통해 발달한다.", "인간은 다양한 표현 활동을 체험함으로써 움직임의 심미적 가치를 내면화하며 자유롭고 주체적으로 사는 방법을 터득한다."],
+        knowledge: ["표현 활동과 움직임 기술(3~4학년)", "기본 움직임 기술의 표현 방법(3~4학년)", "표현 활동의 유형(5~6학년)", "표현 활동의 유형별 움직임 기술 응용 방법(5~6학년)", "표현 활동의 유형별 움직임 기술 구성(5~6학년)", "표현 활동의 역사와 특성(중1~3)", "표현 활동의 동작과 표현 원리(중1~3)", "표현 활동의 창작과 감상(중1~3)"],
+        process: ["표현 활동의 움직임 기술 파악하고 시도하기(3~4학년)", "다양한 방법으로 움직임 기술 표현하기(3~4학년)", "표현 활동의 유형 파악하기(5~6학년)", "표현 활동의 유형별 움직임 기술 응용 방법 활용하기(5~6학년)", "표현 활동의 유형별 움직임 기술 구성하고 발표하기(5~6학년)", "표현 활동의 유형별 역사와 특성 비교하기(중1~3)", "표현 활동의 유형별 동작 표현하기(중1~3)", "표현 활동의 유형별 원리 적용하기(중1~3)", "표현 활동의 유형별 작품 창작하고 감상하기(중1~3)"],
+        value: ["움직임 표현에 대한 호기심(3~4학년)", "움직임 표현에 대한 감수성(3~4학년)", "다양한 표현 활동 유형에 대한 수용적 태도(5~6학년)", "움직임 표현의 심미성 추구(5~6학년)", "표현의 독창성(중1~3)", "다양한 표현 활동에 대한 개방성(중1~3)", "예술적 표현에 대한 공감과 비평의식(중1~3)"]
+      },
+      {
+        name: "고등 체육1 (건강 관리·전략형·생태형 스포츠)",
+        color: "domain-bg-pe4",
+        keyIdeas: ["건강은 자신의 건강 수준을 진단하고 생애주기별 건강 특성에 맞게 신체활동을 계획적으로 실천함으로써 증진된다.", "스포츠의 문화적 전통은 스포츠의 고유한 기술과 방법을 경기에 적용하고 제도화된 규범을 준수함으로써 유지된다.", "인간은 생활환경 및 자연환경 속에서 스포츠 문화를 누리고 타인과 공유하며 발전시켜 나간다."],
+        knowledge: ["신체활동의 효과", "생애주기별 건강 관리 방법", "건강 관리와 안전", "전략형 스포츠의 문화", "전략형 스포츠의 경기 기능과 과학적 원리", "전략형 스포츠의 경기 방법 및 전략", "생태형 스포츠의 문화", "생태형 스포츠의 경기 기능과 과학적 원리", "생태형 스포츠의 경기 방법 및 전략"],
+        process: ["신체활동 효과 탐구하기", "건강 관리하기", "안전사고에 대처하기", "스포츠 문화 탐색하기", "스포츠 경기 기능 분석하기", "경기에 응용하기"],
+        value: ["긍정적 자아 존중감", "스포츠 기술 개선에 대한 적극성", "스포츠 환경에 대한 생태 감수성"]
+      },
+      {
+        name: "고등 체육2 (체력 증진·기술형 스포츠·표현 활동)",
+        color: "domain-bg-pe5",
+        keyIdeas: ["체력은 과학적 원리에 따라 신체를 단련하고, 체계적이고 종합적으로 관리해야 증진된다.", "스포츠의 문화적 전통은 스포츠의 고유한 기술과 방법을 경기에 적용하고 제도화된 규범을 준수함으로써 유지된다.", "인간은 움직임을 통해 생각이나 느낌을 표현하고, 창작 작품을 비평하면서 표현 활동 문화를 발전시켜 나간다."],
+        knowledge: ["체력 증진의 과학적 원리와 특성", "체력의 종합적 관리 방법", "체력 증진 운동과 안전", "기술형 스포츠의 문화", "기술형 스포츠의 경기 기능과 과학적 원리", "기술형 스포츠의 경기 방법 및 전략", "표현 활동의 문화", "표현 활동의 동작과 미적 원리", "표현 활동의 창작과 비평"],
+        process: ["과학적으로 체력 분석하기", "체력 증진 운동 방법 적용하기", "신체 위기 상황에 대처하기", "스포츠 문화 탐색하기", "스포츠 경기 기능 분석하기", "경기에 응용하기", "표현 활동 문화 탐색하기", "표현 활동 동작 분석하기", "표현 활동 작품 비평하기"],
+        value: ["위기 상황에서의 침착성", "신체적 자기효능감", "심미적 안목"]
+      }
+    ]
+  },
   tech: {
     name: "실과/기술가정",
     color: "domain-bg-tech",
@@ -3687,6 +3749,135 @@ const standardsData = {
       { code:"[10음02-01]", domain:"감상", text:"음악을 미적·사회·문화적 관점에서 분석하고 비평문을 작성한다." },
       { code:"[10음03-01]", domain:"창작", text:"다양한 매체와 방법을 융합하여 독창적인 음악을 만들고 저작권을 인식한다." },
     ]
+  },
+  pe: {
+    "1-2": [],
+    "3-4": [
+      { code:"[4체01-01]", domain:"운동", text:"운동과 체력의 의미를 이해하고 관계를 파악한다." },
+      { code:"[4체01-02]", domain:"운동", text:"기본 체력운동의 방법과 절차를 익히며 자신의 수준에 맞는 운동을 시도한다." },
+      { code:"[4체01-03]", domain:"운동", text:"운동과 건강의 의미를 이해하고 관계를 파악한다." },
+      { code:"[4체01-04]", domain:"운동", text:"건강을 위한 바른 생활 습관을 이해하고 생활 속에서 규칙적으로 실천한다." },
+      { code:"[4체01-05]", domain:"운동", text:"자신의 신체적 특징을 긍정적으로 인식하고 운동 계획을 세워 안전하게 활동한다." },
+      { code:"[4체01-06]", domain:"운동", text:"운동과 건강한 생활 습관 형성에 관심을 갖고 적극적으로 실천한다." },
+      { code:"[4체02-01]", domain:"스포츠", text:"스포츠의 의미와 유형을 파악한다." },
+      { code:"[4체02-02]", domain:"스포츠", text:"기본 움직임 기술의 의미와 종류를 이해하고 스포츠와의 관계를 파악한다." },
+      { code:"[4체02-03]", domain:"스포츠", text:"움직임 요소에 따른 기본 움직임 기술의 수행 방법을 파악하고 시도한다." },
+      { code:"[4체02-04]", domain:"스포츠", text:"기본 움직임 기술을 연결한 복합적인 움직임 기술을 파악하고 시도한다." },
+      { code:"[4체02-05]", domain:"스포츠", text:"기술형 스포츠에 적합한 기본 움직임 기술을 파악하고 시도한다." },
+      { code:"[4체02-06]", domain:"스포츠", text:"전략형 스포츠에 적합한 기본 움직임 기술을 파악하고 시도한다." },
+      { code:"[4체02-07]", domain:"스포츠", text:"생태형 스포츠에 적합한 기본 움직임 기술을 파악하고 시도한다." },
+      { code:"[4체02-08]", domain:"스포츠", text:"움직임 기술 수행에 자신감을 갖고 적극적으로 시도한다." },
+      { code:"[4체02-09]", domain:"스포츠", text:"게임 활동에 최선을 다하고 규칙을 지킨다." },
+      { code:"[4체02-10]", domain:"스포츠", text:"다양한 스포츠 환경에 개방적인 태도를 갖고 적극적이고 안전하게 스포츠 활동에 참여한다." },
+      { code:"[4체03-01]", domain:"표현", text:"표현 활동의 의미와 기본 움직임 기술과의 관계를 파악한다." },
+      { code:"[4체03-02]", domain:"표현", text:"움직임 요소에 따른 기본 움직임 기술의 표현 방법을 파악하고 시도한다." },
+      { code:"[4체03-03]", domain:"표현", text:"기본 움직임 기술을 활용하여 사물이나 자연을 모방하여 표현한다." },
+      { code:"[4체03-04]", domain:"표현", text:"기본 움직임 기술을 활용하여 느낌이나 생각을 표현한다." },
+      { code:"[4체03-05]", domain:"표현", text:"기본 움직임 기술을 리듬에 맞춰 표현한다." },
+      { code:"[4체03-06]", domain:"표현", text:"기본 움직임 기술을 도구를 활용하여 표현한다." },
+      { code:"[4체03-07]", domain:"표현", text:"움직임의 심미적 표현에 대한 호기심과 감수성을 나타낸다." },
+    ],
+    "5-6": [
+      { code:"[6체01-01]", domain:"운동", text:"건강 체력과 운동 체력의 의미와 요소를 파악하고 다양한 운동 방법을 탐색한다." },
+      { code:"[6체01-02]", domain:"운동", text:"건강 체력과 운동 체력을 측정하고 자신의 체력 수준에 맞는 운동을 시도한다." },
+      { code:"[6체01-03]", domain:"운동", text:"성장 발달의 의미와 특성을 이해하고 운동과의 관계를 파악한다." },
+      { code:"[6체01-04]", domain:"운동", text:"운동 및 생활 속 위험 상황, 성장 발달을 저해하는 생활 방식의 문제점을 파악하고 예방 및 대처 방법을 익혀 안전하게 활동한다." },
+      { code:"[6체01-05]", domain:"운동", text:"체력 운동을 끈기 있게 규칙적으로 수행한다." },
+      { code:"[6체01-06]", domain:"운동", text:"성장과 발달 과정에서 나타나는 신체적, 정서적, 사회적 특성과 차이를 공감하고 위험 상황에 침착하게 대처한다." },
+      { code:"[6체02-01]", domain:"스포츠", text:"기술형 스포츠의 의미와 유형을 파악한다." },
+      { code:"[6체02-02]", domain:"스포츠", text:"기술형 스포츠 유형별로 기본 움직임 기술을 응용한 기본 기능을 파악하고 수행한다." },
+      { code:"[6체02-03]", domain:"스포츠", text:"기술형 스포츠 유형별 활동 방법을 파악하고 기본 전략을 게임 활동에서 수행한다." },
+      { code:"[6체02-04]", domain:"스포츠", text:"전략형 스포츠의 의미와 유형을 파악한다." },
+      { code:"[6체02-05]", domain:"스포츠", text:"전략형 스포츠 유형별로 기본 움직임 기술을 응용한 기본 기능을 파악하고 수행한다." },
+      { code:"[6체02-06]", domain:"스포츠", text:"전략형 스포츠 유형별 활동 방법을 파악하고 기본 전략을 게임 활동에서 수행한다." },
+      { code:"[6체02-07]", domain:"스포츠", text:"생태형 스포츠의 의미와 유형을 파악한다." },
+      { code:"[6체02-08]", domain:"스포츠", text:"생태형 스포츠 유형별로 기본 움직임 기술을 응용한 기본 기능을 파악하고 수행한다." },
+      { code:"[6체02-09]", domain:"스포츠", text:"생태형 스포츠 유형별 활동 방법을 파악하고 기본 전략을 게임 활동에서 수행한다." },
+      { code:"[6체02-10]", domain:"스포츠", text:"스포츠 활동에 참여하며 목표를 달성하기 위한 의지를 실천하고 상대의 기술을 인정한다." },
+      { code:"[6체02-11]", domain:"스포츠", text:"스포츠 활동에 참여하며 팀원과 협력하고 구성원을 배려한다." },
+      { code:"[6체02-12]", domain:"스포츠", text:"스포츠 활동에 참여하며 환경을 아끼고 감사하는 태도를 실천한다." },
+      { code:"[6체03-01]", domain:"표현", text:"표현 활동의 의미와 유형을 파악한다." },
+      { code:"[6체03-02]", domain:"표현", text:"스포츠 표현에서 움직임 기술을 응용한 기본 동작을 파악하고 표현한다." },
+      { code:"[6체03-03]", domain:"표현", text:"스포츠 표현의 기본 동작을 다양하게 구성하여 발표하고 감상한다." },
+      { code:"[6체03-04]", domain:"표현", text:"전통 표현에서 움직임 기술을 응용한 기본 동작을 파악하고 표현한다." },
+      { code:"[6체03-05]", domain:"표현", text:"전통 표현의 기본 동작을 다양하게 구성하여 발표하고 감상한다." },
+      { code:"[6체03-06]", domain:"표현", text:"현대 표현에서 움직임 기술을 응용한 기본 동작을 파악하고 표현한다." },
+      { code:"[6체03-07]", domain:"표현", text:"현대 표현의 기본 동작을 다양하게 구성하여 발표하고 감상한다." },
+      { code:"[6체03-08]", domain:"표현", text:"다양한 표현 활동 유형을 수용하고, 움직임 표현의 아름다움을 추구한다." },
+    ],
+    "mid1-3": [
+      { code:"[9체01-01]", domain:"운동", text:"체력 증진의 의미를 이해하고 원리를 분석한다." },
+      { code:"[9체01-02]", domain:"운동", text:"자신의 체력 수준에 맞는 체력 증진 운동을 실천한다." },
+      { code:"[9체01-03]", domain:"운동", text:"체력 관리의 의미를 이해하고 원리를 분석한다." },
+      { code:"[9체01-04]", domain:"운동", text:"자신의 체력을 진단하고 적합한 체력 관리 방법을 실천한다." },
+      { code:"[9체01-05]", domain:"운동", text:"운동 처방의 의미를 이해하고 원리를 분석한다." },
+      { code:"[9체01-06]", domain:"운동", text:"자신의 신체 조건이나 체력에 맞게 운동 처방 계획을 수립하고 안전하게 실천한다." },
+      { code:"[9체01-07]", domain:"운동", text:"신체 건강의 의미를 이해하고 신체 건강 활동의 종류와 특성을 분석한다." },
+      { code:"[9체01-08]", domain:"운동", text:"자신에게 적합한 신체 건강 활동 방법을 실천한다." },
+      { code:"[9체01-09]", domain:"운동", text:"정신 건강의 의미를 이해하고 정신 건강 활동의 종류와 특성을 분석한다." },
+      { code:"[9체01-10]", domain:"운동", text:"자신에게 적합한 정신 건강 활동 방법을 실천한다." },
+      { code:"[9체01-11]", domain:"운동", text:"사회적 건강의 의미를 이해하고 사회적 건강을 위한 활동의 종류와 특성을 분석한다." },
+      { code:"[9체01-12]", domain:"운동", text:"사회적으로 적합한 건강 활동 방법을 실천한다." },
+      { code:"[9체01-13]", domain:"운동", text:"체력 운동을 하며 실천 의지와 인내심을 보이고 자기 주도적으로 문제를 해결한다." },
+      { code:"[9체01-14]", domain:"운동", text:"건강 활동을 자율적으로 실천하며 자신과 공동체에 대한 안전을 추구한다." },
+      { code:"[9체02-01]", domain:"스포츠", text:"동작형 스포츠의 역사와 특성을 탐색하고 비교한다." },
+      { code:"[9체02-02]", domain:"스포츠", text:"동작형 스포츠의 수행 원리를 적용하여 경기 기능을 수련하고 향상한다." },
+      { code:"[9체02-03]", domain:"스포츠", text:"동작형 스포츠의 경기 방법을 이해하고 경기 전략을 상황에 맞게 활용하며 안전하게 경기한다." },
+      { code:"[9체02-04]", domain:"스포츠", text:"기록형 스포츠의 역사와 특성을 탐색하고 비교한다." },
+      { code:"[9체02-05]", domain:"스포츠", text:"기록형 스포츠의 수행 원리를 적용하여 경기 기능을 수련하고 향상한다." },
+      { code:"[9체02-06]", domain:"스포츠", text:"기록형 스포츠의 경기 방법을 이해하고 경기 전략을 상황에 맞게 활용하며 안전하게 경기한다." },
+      { code:"[9체02-07]", domain:"스포츠", text:"투기형 스포츠의 역사와 특성을 탐색하고 비교한다." },
+      { code:"[9체02-08]", domain:"스포츠", text:"투기형 스포츠의 수행 원리를 적용하여 경기 기능을 수련하고 향상한다." },
+      { code:"[9체02-09]", domain:"스포츠", text:"투기형 스포츠의 경기 방법을 이해하고 경기 전략을 상황에 맞게 활용하며 안전하게 경기한다." },
+      { code:"[9체02-10]", domain:"스포츠", text:"영역형 스포츠의 역사와 특성을 탐색하고 비교한다." },
+      { code:"[9체02-11]", domain:"스포츠", text:"영역형 스포츠의 수행 원리를 적용하여 경기 기능을 수행하고 향상한다." },
+      { code:"[9체02-12]", domain:"스포츠", text:"영역형 스포츠의 경기 방법을 이해하고 경기 전략을 활용하며 안전하게 경기한다." },
+      { code:"[9체02-13]", domain:"스포츠", text:"필드형 스포츠의 역사와 특성을 탐색하고 비교한다." },
+      { code:"[9체02-14]", domain:"스포츠", text:"필드형 스포츠의 수행 원리를 적용하여 경기 기능을 수행하고 향상한다." },
+      { code:"[9체02-15]", domain:"스포츠", text:"필드형 스포츠의 경기 방법을 이해하고 경기 전략을 활용하며 안전하게 경기한다." },
+      { code:"[9체02-16]", domain:"스포츠", text:"네트형 스포츠의 역사와 특성을 탐색하고 비교한다." },
+      { code:"[9체02-17]", domain:"스포츠", text:"네트형 스포츠의 수행 원리를 적용하여 경기 기능을 수행하고 향상한다." },
+      { code:"[9체02-18]", domain:"스포츠", text:"네트형 스포츠의 경기 방법을 이해하고 경기 전략을 활용하며 안전하게 경기한다." },
+      { code:"[9체02-19]", domain:"스포츠", text:"생활환경형 스포츠의 역사와 특성을 탐색하고 비교한다." },
+      { code:"[9체02-20]", domain:"스포츠", text:"생활환경형 스포츠의 수행 원리를 적용하여 기능을 수행하고 향상한다." },
+      { code:"[9체02-21]", domain:"스포츠", text:"생활환경형 스포츠의 활동 방법을 이해하고 활동 전략을 활용하며 안전하게 경기한다." },
+      { code:"[9체02-22]", domain:"스포츠", text:"자연환경형 스포츠의 역사와 특성을 탐색하고 비교한다." },
+      { code:"[9체02-23]", domain:"스포츠", text:"자연환경형 스포츠의 수행 원리를 적용하여 기능을 수행하고 향상한다." },
+      { code:"[9체02-24]", domain:"스포츠", text:"자연환경형 스포츠의 활동 방법을 이해하고 활동 전략을 활용하며 안전하게 경기한다." },
+      { code:"[9체02-25]", domain:"스포츠", text:"스포츠의 연습과 경기 과정에서 인내심을 발휘하여 적극적으로 도전한다." },
+      { code:"[9체02-26]", domain:"스포츠", text:"스포츠의 연습과 경기 과정에서 구성원 간에 서로 신뢰하며 팀 목표를 달성하기 위해 노력하고 경기 예절을 갖추며 정정당당하게 참여한다." },
+      { code:"[9체02-27]", domain:"스포츠", text:"스포츠 환경에 대한 친화적 태도와 지속가능한 스포츠 환경을 만들기 위한 공동체 의식을 발휘한다." },
+      { code:"[9체03-01]", domain:"표현", text:"스포츠 표현의 역사와 특성을 탐색하고 비교한다." },
+      { code:"[9체03-02]", domain:"표현", text:"스포츠 표현의 원리를 적용하여 동작을 심미적으로 표현한다." },
+      { code:"[9체03-03]", domain:"표현", text:"스포츠 표현의 특성과 원리를 반영한 작품을 창작하고 표현 요소를 고려하여 감상한다." },
+      { code:"[9체03-04]", domain:"표현", text:"전통 표현의 역사와 특성을 탐색하고 비교한다." },
+      { code:"[9체03-05]", domain:"표현", text:"전통 표현의 원리를 적용하여 동작을 심미적으로 표현한다." },
+      { code:"[9체03-06]", domain:"표현", text:"전통 표현의 특성과 원리를 반영한 작품을 창작하고 표현 요소를 고려하여 감상한다." },
+      { code:"[9체03-07]", domain:"표현", text:"현대 표현의 역사와 특성을 탐색하고 비교한다." },
+      { code:"[9체03-08]", domain:"표현", text:"현대 표현의 원리를 적용하여 동작을 심미적으로 표현한다." },
+      { code:"[9체03-09]", domain:"표현", text:"현대 표현의 특성과 원리를 반영한 작품을 창작하고 표현 요소를 고려하여 감상한다." },
+      { code:"[9체03-10]", domain:"표현", text:"움직임을 표현하고 창작하는 과정에서 독창적이고 개방적인 태도를 갖고 표현 활동 작품을 공감하고 비평한다." },
+    ],
+    "high": [
+      { code:"[12체육1-01-01]", domain:"체육1 · 건강 관리", text:"신체활동이 건강에 영향을 미치는 기전과 효과를 탐구한다." },
+      { code:"[12체육1-01-02]", domain:"체육1 · 건강 관리", text:"생애주기별 건강 관리 방법에 따라 건강을 체계적으로 관리하여 자아 존중감을 높인다." },
+      { code:"[12체육1-01-03]", domain:"체육1 · 건강 관리", text:"건강 관리 측면에서 고려해야 할 다양한 안전 요소를 이해하고, 안전사고에 적절하게 대처한다." },
+      { code:"[12체육1-02-01]", domain:"체육1 · 전략형 스포츠", text:"전략형 스포츠 문화의 개념과 특성을 탐색한다." },
+      { code:"[12체육1-02-02]", domain:"체육1 · 전략형 스포츠", text:"전략형 스포츠의 경기 기능을 과학적 원리에 따라 분석하고, 적극적으로 개선한다." },
+      { code:"[12체육1-02-03]", domain:"체육1 · 전략형 스포츠", text:"전략형 스포츠의 경기 방법 및 전략을 이해하고, 경기 상황에 맞게 응용한다." },
+      { code:"[12체육1-03-01]", domain:"체육1 · 생태형 스포츠", text:"생태형 스포츠 문화의 개념과 특성을 탐색하고, 스포츠 환경에 대한 생태 감수성을 실천한다." },
+      { code:"[12체육1-03-02]", domain:"체육1 · 생태형 스포츠", text:"생태형 스포츠의 경기 기능을 과학적 원리에 따라 분석하고, 적극적으로 개선한다." },
+      { code:"[12체육1-03-03]", domain:"체육1 · 생태형 스포츠", text:"생태형 스포츠의 경기 방법 및 전략을 이해하고, 경기 상황에 맞게 응용한다." },
+      { code:"[12체육2-01-01]", domain:"체육2 · 체력 증진", text:"체력 증진을 위한 과학적 원리와 특성을 이해하고, 체력 증진 운동에 적용한다." },
+      { code:"[12체육2-01-02]", domain:"체육2 · 체력 증진", text:"체력을 과학적으로 분석하고, 종합적 관리 방법에 따라 체력을 증진한다." },
+      { code:"[12체육2-01-03]", domain:"체육2 · 체력 증진", text:"체력 증진 운동에서 안전의 중요성을 이해하고 체력 증진 운동 시 발생할 수 있는 신체 위기 상황에 침착하게 대처한다." },
+      { code:"[12체육2-02-01]", domain:"체육2 · 기술형 스포츠", text:"기술형 스포츠 문화의 개념과 특성을 탐색하고, 지속적인 경기 참여를 통해 신체적 자기효능감을 높인다." },
+      { code:"[12체육2-02-02]", domain:"체육2 · 기술형 스포츠", text:"기술형 스포츠의 경기 기능을 과학적 원리에 따라 분석한다." },
+      { code:"[12체육2-02-03]", domain:"체육2 · 기술형 스포츠", text:"기술형 스포츠의 경기 방법 및 전략을 이해하고 경기 상황에 맞게 응용한다." },
+      { code:"[12체육2-03-01]", domain:"체육2 · 표현 활동", text:"표현 활동 문화의 유형, 개념, 특성을 이해하고, 다양한 표현 활동 문화를 탐색한다." },
+      { code:"[12체육2-03-02]", domain:"체육2 · 표현 활동", text:"표현 활동의 미적 원리를 이해하고, 표현 동작을 심층적으로 분석하여 창의적으로 동작을 수행한다." },
+      { code:"[12체육2-03-03]", domain:"체육2 · 표현 활동", text:"표현 주제에 맞게 창의적으로 작품을 창작하고 감상⋅비평함으로써 심미적 안목을 갖는다." },
+    ],
   },
   tech: {
     "3-4": [],
@@ -4849,8 +5040,8 @@ function getRbSubjectNames() {
   return [...rbSelectedSubjects].map(s => subjectNames[s] || s).join(', ');
 }
 
-const subjectNames = {social:'사회',math:'수학',science:'과학',korean:'국어',english:'영어',moral:'도덕',art:'미술',music:'음악',tech:'실과/기술가정',info:'정보'};
-const subjectEmojis = {social:'🌍',math:'📐',science:'🔬',korean:'📖',english:'🔤',moral:'🌱',art:'🎨',music:'🎵',tech:'🔧',info:'💻'};
+const subjectNames = {social:'사회',math:'수학',science:'과학',korean:'국어',english:'영어',moral:'도덕',art:'미술',music:'음악',pe:'체육',tech:'실과/기술가정',info:'정보'};
+const subjectEmojis = {social:'🌍',math:'📐',science:'🔬',korean:'📖',english:'🔤',moral:'🌱',art:'🎨',music:'🎵',pe:'🏃',tech:'🔧',info:'💻'};
 const gradeOptions = [
   {value:'1-2', label:'1~2학년군'},
   {value:'3-4', label:'3~4학년군'},
@@ -5425,6 +5616,7 @@ window.addEventListener('DOMContentLoaded', () => {
   renderCoreIdeas('moral');
   renderCoreIdeas('art');
   renderCoreIdeas('music');
+  renderCoreIdeas('pe');
   renderCoreIdeas('tech');
   renderCoreIdeas('info');
   renderStandards('math', '1-2');
@@ -5436,6 +5628,7 @@ window.addEventListener('DOMContentLoaded', () => {
   renderStandards('moral', '3-4');
   renderStandards('art', '3-4');
   renderStandards('music', '3-4');
+  renderStandards('pe', '3-4');
   renderStandards('tech', '5-6');
   renderStandards('info', '5-6');
   loadBwStandards();
